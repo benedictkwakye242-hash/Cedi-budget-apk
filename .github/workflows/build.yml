@@ -1,11 +1,12 @@
-name: Build APK
+name: Build apps
 on: [push, workflow_dispatch]
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o project.zip
+      - run: unzip -o project_103529.zip
+      - run: node test.js
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -13,3 +14,15 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: CediBudget, path: app/build/outputs/apk/debug/app-debug.apk }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: Expand-Archive -Path project_103529.zip -DestinationPath . -Force
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: Copy-Item app/src/main/assets/* desktop/
+      - run: npm install; npx electron-builder --win --publish never
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with: { name: CediBudget-Windows, path: desktop/dist/CediBudget-Setup.exe }
